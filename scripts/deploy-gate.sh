@@ -162,12 +162,19 @@ deploy_static() {
 }
 
 sync_infra() {
+  local before
+  before=$(git -C "$INFRA" rev-parse HEAD)
   log "sync: pulling infra"
   git -C "$INFRA" pull -q --ff-only
   log "sync: now at $(git -C "$INFRA" log --oneline -1)"
   compose up -d --remove-orphans caddy gatus
   compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --force >/dev/null
   log "sync: caddy reloaded"
+  # Gatus only reads its config at start-up.
+  if ! git -C "$INFRA" diff --quiet "$before" HEAD -- gatus/; then
+    compose restart gatus >/dev/null
+    log "sync: gatus restarted (config changed)"
+  fi
 }
 
 allowed() { # allowed <name>: is this key permitted to deploy <name>?
