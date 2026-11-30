@@ -16,7 +16,9 @@ LABEL=${1:?label}; ALLOW=${2:?allow-list}; PUBKEY=${3:?public key}
 [[ $LABEL =~ ^[a-z0-9.-]+$ ]] || { echo "bad label" >&2; exit 1; }
 [[ $ALLOW == "*" || $ALLOW =~ ^[a-z0-9-]+(,[a-z0-9-]+)*$ ]] || { echo "bad allow-list" >&2; exit 1; }
 read -r KTYPE KDATA _ <<< "$PUBKEY"
-[ "$KTYPE" = ssh-ed25519 ] && [[ $KDATA =~ ^[A-Za-z0-9+/=]+$ ]] || { echo "expected an ssh-ed25519 public key" >&2; exit 1; }
+if [ "$KTYPE" != ssh-ed25519 ] || ! [[ $KDATA =~ ^[A-Za-z0-9+/=]+$ ]]; then
+  echo "expected an ssh-ed25519 public key" >&2; exit 1
+fi
 
 INFRA=/opt/infra
 GATE=$INFRA/scripts/deploy-gate.sh
