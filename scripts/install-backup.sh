@@ -33,4 +33,4 @@ EOF
 
 systemctl daemon-reload
 systemctl enable --now vps-backup.timer
-systemctl list-timers vps-backup.timer --no-pager | head -2
+systemctl list-timers vps-backup.timer --no-pager --no-legend

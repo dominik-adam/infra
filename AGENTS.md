@@ -139,7 +139,7 @@ Qdrant ~300–600 MB, each Python API ~150–300 MB, llama.cpp + small GGUF ~0.5
 - **Acceptance:** a hello-world container and a hello-world static site deploy from another repo using
   the reusable workflow.
 
-### M5 — Status page and ops
+### M5 — Status page and ops — DONE 2026-11-30 (docs/access.md, docs/backups.md)
 - Gatus at `status.dominikadam.sk`, config in YAML, checks for every subdomain; exposes badges the
   gallery can embed.
 - Swap file, unattended security upgrades, firewall (only 22/80/443), fail2ban or equivalent — each as

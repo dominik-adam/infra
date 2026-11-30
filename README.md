@@ -2,7 +2,7 @@
 
 Infrastructure for every live demo in my AI portfolio. It's one 4 GB VPS, Docker Compose, and Caddy with automatic HTTPS. Images are built in CI, so the server never compiles anything.
 
-> **Status:** in progress. Live: Caddy, status page, CI deploys (milestones M1–M4 of [AGENTS.md](AGENTS.md)).
+> **Status:** in progress. Live: Caddy, status page, CI deploys (milestones M1–M5 of [AGENTS.md](AGENTS.md)).
 
 ## What it runs
 
@@ -22,7 +22,8 @@ Infrastructure for every live demo in my AI portfolio. It's one 4 GB VPS, Docker
   Rollback means switching back to the previous image tag.
 - **CI can deploy, but can't log in.** Each repo has its own SSH key, locked to a [deploy gate](scripts/deploy-gate.sh) that accepts five validated commands and only that repo's app. There's no shell, no port forwarding, and the host key is pinned ([ADR 0002](docs/decisions/0002-deploy-gate.md), 42 tests).
 - **Health-checked deploys with automatic rollback.** Static sites switch releases atomically and keep the last 5.
-- **Secure by default:** the firewall allows only 22/80/443, and unattended security upgrades work again. They had silently stopped in 2024, see the [audit](docs/server-audit.md).
+- **Backups that are proven to restore:** every night the database dump is restored into a scratch database and compared row by row. The status page turns red if a run fails or is missed ([backups](docs/backups.md)).
+- **Secure by default:** SSH keys only, with a break-glass key and a written laptop-theft playbook ([access](docs/access.md)), the firewall allows only 22/80/443 with SSH rate-limited, and unattended security upgrades work again. They had silently stopped in 2024, see the [audit](docs/server-audit.md).
 - **Status page** on Gatus, configured in YAML.
 
 ## Architecture
