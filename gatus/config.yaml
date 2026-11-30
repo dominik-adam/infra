@@ -24,7 +24,16 @@ endpoints:
       - "[RESPONSE_TIME] < 3000"
       - "[CERTIFICATE_EXPIRATION] > 168h"
 
-  # Uncomment as services go live:
+  # The infra card on the gallery: is the platform itself up (Caddy + status page)?
+  - name: infra
+    group: portfolio
+    url: https://status.${DOMAIN}/health
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+      - "[CERTIFICATE_EXPIRATION] > 168h"
+
+  # Uncomment as services go live (name = the project's portfolio.json status_key):
   # - name: gallery
   #   group: portfolio
   #   url: https://${DOMAIN}/

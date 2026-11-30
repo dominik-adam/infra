@@ -1,5 +1,8 @@
 # Gatus status page. Needs DNS: status.dominikadam.sk -> VPS.
 status.{$DOMAIN} {
 	import site
+	# The gallery (dominikadam.sk) reads live up/down dots from this public, read-only endpoint.
+	@api path /api/v1/endpoints/statuses
+	header @api Access-Control-Allow-Origin "*"
 	reverse_proxy {$GATUS_UPSTREAM}
 }
