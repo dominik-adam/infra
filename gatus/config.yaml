@@ -33,12 +33,16 @@ endpoints:
       - "[STATUS] == 200"
       - "[CERTIFICATE_EXPIRATION] > 168h"
 
+  - name: gallery
+    group: portfolio
+    url: https://${DOMAIN}/
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 2000"
+      - "[CERTIFICATE_EXPIRATION] > 168h"
+
   # Uncomment as services go live (name = the project's portfolio.json status_key):
-  # - name: gallery
-  #   group: portfolio
-  #   url: https://${DOMAIN}/
-  #   interval: 5m
-  #   conditions: ["[STATUS] == 200", "[CERTIFICATE_EXPIRATION] > 168h"]
   # - name: race-control
   #   group: portfolio
   #   url: https://racecontrol.${DOMAIN}/health
