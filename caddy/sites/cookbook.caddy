@@ -1,5 +1,10 @@
 # Existing Next.js cookbook, running on the host under pm2 (not Docker).
 cookbook.{$DOMAIN} {
 	import site
+	# Same upload limit as the old nginx config (client_max_body_size 10M).
+	request_body {
+		max_size 10MB
+	}
+	# WebSocket upgrades and the Host header are passed through by default.
 	reverse_proxy {$COOKBOOK_UPSTREAM}
 }
