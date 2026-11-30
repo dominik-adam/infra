@@ -35,3 +35,11 @@ endpoints:
   #   url: https://racecontrol.${DOMAIN}/health
   #   interval: 5m
   #   conditions: ["[STATUS] == 200", "[RESPONSE_TIME] < 2000"]
+
+# Pushed by scripts/backup.sh after every run. Goes red if a run fails or none arrives for 26 h.
+external-endpoints:
+  - name: backup
+    group: ops
+    token: "${GATUS_BACKUP_TOKEN}"
+    heartbeat:
+      interval: 26h

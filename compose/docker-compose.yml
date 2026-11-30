@@ -44,6 +44,7 @@ services:
     environment:
       DOMAIN: ${DOMAIN}
       GATUS_CONFIG_PATH: /config/config.yaml
+      GATUS_BACKUP_TOKEN: ${GATUS_BACKUP_TOKEN:?set GATUS_BACKUP_TOKEN in .env}
     ports:
       - "127.0.0.1:8081:8080"
     volumes:

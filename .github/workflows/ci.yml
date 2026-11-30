@@ -44,7 +44,7 @@ jobs:
       - name: Validate Gatus config
         run: |
           # /data must be a writable volume (SQLite storage), exactly as in production.
-          docker run -d --name gatus -e DOMAIN=dominikadam.sk -v gatus_ci:/data \
+          docker run -d --name gatus -e DOMAIN=dominikadam.sk -e GATUS_BACKUP_TOKEN=ci-token -v gatus_ci:/data \
             -v "$PWD/gatus/config.yaml:/config/config.yaml:ro" twinproduction/gatus:v5.38.0
           sleep 5
           docker logs gatus 2>&1 | tail -n 20
