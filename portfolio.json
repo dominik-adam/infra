@@ -2,7 +2,7 @@
   "slug": "infra",
   "title": "infra",
   "tagline": "Infrastructure for every live demo: one 4 GB VPS, Docker, Caddy, CI deploys",
-  "status": "planned",
+  "status": "live",
   "stack": [
     "Docker",
     "Caddy",
@@ -12,6 +12,6 @@
   "demo_url": "https://status.dominikadam.sk",
   "repo_url": "https://github.com/dominik-adam/infra",
   "status_key": "infra",
-  "headline_metric": null,
+  "headline_metric": {"label": "RAM used on the 4 GB VPS", "value": "705 MB", "detail": "Caddy, status page, cookbook, PostgreSQL, Docker"},
   "order": 90
 }

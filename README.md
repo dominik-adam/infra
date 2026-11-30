@@ -17,7 +17,7 @@ Infrastructure for every live demo in my AI portfolio. It's one 4 GB VPS, Docker
 
 ## Highlights (to be filled with measured numbers)
 
-- **Fits in 4 GB RAM:** every container has a memory limit. RAM budget: `TBD`.
+- **Fits in 4 GB RAM:** everything running today uses **705 MB**, leaving 3.1 GB for the AI demos (table below). Every container has a memory limit.
 - **The server never builds:** GitHub Actions builds images, pushes them to GHCR, and a reusable workflow deploys them.
   Rollback means switching back to the previous image tag.
 - **CI can deploy, but can't log in.** Each repo has its own SSH key, locked to a [deploy gate](scripts/deploy-gate.sh) that accepts five validated commands and only that repo's app. There's no shell, no port forwarding, and the host key is pinned ([ADR 0002](docs/decisions/0002-deploy-gate.md), 42 tests).
@@ -28,7 +28,56 @@ Infrastructure for every live demo in my AI portfolio. It's one 4 GB VPS, Docker
 
 ## Architecture
 
-`TBD`: diagram from AGENTS.md once built.
+```mermaid
+flowchart LR
+  v((Visitor)) -->|443, IPv4 + IPv6| caddy
+  subgraph VPS ["Hetzner VPS: ARM64, 4 GB RAM, ufw allows 22/80/443 only"]
+    caddy["Caddy (host network)<br/>auto HTTPS, headers, JSON logs"]
+    caddy --> cookbook["cookbook<br/>Next.js on pm2, 127.0.0.1:3000"]
+    caddy --> gatus["Gatus status page<br/>127.0.0.1:8081"]
+    caddy --> apps["portfolio apps<br/>127.0.0.1:81xx"]
+    caddy --> static["static sites<br/>/srv/sites/*/current"]
+    cookbook --> pg[(PostgreSQL 16)]
+    backup["nightly backup<br/>restore-tested"] --> pg
+    backup -. heartbeat .-> gatus
+  end
+  gh["GitHub Actions"] -->|"ssh deploy@ (forced command)"| gate["deploy gate"]
+  gate --> apps
+  gate --> static
+  ghcr[(GHCR arm64 images)] --> apps
+```
+
+### Deploy flow
+
+```mermaid
+sequenceDiagram
+  participant R as App repo CI
+  participant G as GHCR
+  participant S as deploy gate (VPS)
+  R->>G: build-image.yml: linux/arm64 on ARM runner, push by digest
+  R->>S: deploy-app.yml: ssh "app NAME IMAGE", short-lived token on stdin
+  S->>S: validate name, image and this key's allow-list, take the lock
+  S->>G: pull with a throw-away credential
+  S->>S: compose up, wait until healthy
+  alt healthy
+    S-->>R: ok (previous image kept for rollback)
+  else unhealthy
+    S->>S: restore previous image
+    S-->>R: failed
+  end
+```
+
+### Memory on the VPS (measured 2026-11-30)
+
+| Component | RAM |
+|---|---|
+| Caddy | 12 MB |
+| Gatus | 8 MB |
+| cookbook (Next.js + pm2) | ~225 MB |
+| PostgreSQL 16 | ~170 MB |
+| Docker engine | ~100–190 MB |
+| **Total used (incl. OS)** | **705 MB of 3.8 GB** (+ 2 GB swap, unused) |
+
 
 - **Caddy** uses host networking and is the only public service. Every app listens on `127.0.0.1` ([ADR 0001](docs/decisions/0001-caddy-host-network.md), [port registry](docs/ports.md)).
 - **One file per site** in [`caddy/sites/`](caddy/sites). A site stays `*.caddy.disabled` until its DNS record exists, so Caddy doesn't keep requesting certificates that will fail.

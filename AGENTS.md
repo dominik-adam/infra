@@ -148,7 +148,7 @@ Qdrant ~300–600 MB, each Python API ~150–300 MB, llama.cpp + small GGUF ~0.5
   directory; document an off-site option that costs 0 EUR.
 - **Acceptance:** status page live; scripts idempotent (running twice changes nothing).
 
-### M6 — README and polish
+### M6 — README and polish — DONE 2026-11-30
 - README with architecture diagram, RAM budget table with **measured** numbers, deploy flow diagram,
   and "how to add a new app" in 5 steps.
 
