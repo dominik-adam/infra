@@ -1,0 +1,66 @@
+# Reusable: deploy a container image to the VPS through the deploy gate.
+#
+#   jobs:
+#     deploy:
+#       needs: image
+#       uses: dominik-adam/infra/.github/workflows/deploy-app.yml@main
+#       permissions: { contents: read, packages: read }
+#       with: { app: race-control, image: "${{ needs.image.outputs.image }}" }
+#       secrets: { DEPLOY_HOST: "${{ secrets.DEPLOY_HOST }}", DEPLOY_SSH_KEY: "${{ secrets.DEPLOY_SSH_KEY }}", DEPLOY_KNOWN_HOSTS: "${{ secrets.DEPLOY_KNOWN_HOSTS }}" }
+#
+# The app must have compose/apps/<app>.yml in the infra repo. The caller's short-lived GITHUB_TOKEN
+# is passed to the server only to pull the image (works for private packages too); it is not stored.
+
+name: deploy-app
+
+on:
+  workflow_call:
+    inputs:
+      app:
+        type: string
+        required: true
+      image:
+        description: ghcr.io/dominik-adam/<name>:<tag> or @sha256:<digest>
+        type: string
+        required: true
+    secrets:
+      DEPLOY_HOST:
+        required: true
+      DEPLOY_SSH_KEY:
+        required: true
+      DEPLOY_KNOWN_HOSTS:
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: deploy-${{ inputs.app }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+    steps:
+      - name: Configure SSH (pinned host key)
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          printf 'Host vps\n  HostName %s\n  User deploy\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  BatchMode yes\n  ConnectTimeout 15\n' \
+            "${{ secrets.DEPLOY_HOST }}" > ~/.ssh/config
+
+      - name: Deploy ${{ inputs.app }}
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$TOKEN" | ssh vps app "${{ inputs.app }}" "${{ inputs.image }}"
+
+      - name: Summary
+        if: always()
+        run: echo "Deployed \`${{ inputs.image }}\` as **${{ inputs.app }}** (${{ job.status }})" >> "$GITHUB_STEP_SUMMARY"

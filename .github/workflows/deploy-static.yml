@@ -1,0 +1,70 @@
+# Reusable: deploy a built static site (an uploaded artifact) to /srv/sites/<site>/releases/<release>
+# and switch /srv/sites/<site>/current atomically. The last 5 releases are kept.
+#
+#   jobs:
+#     build:
+#       steps: [..., { uses: actions/upload-artifact@v4, with: { name: site, path: dist } }]
+#     deploy:
+#       needs: build
+#       uses: dominik-adam/infra/.github/workflows/deploy-static.yml@main
+#       with: { site: llm-poh, artifact: site }
+#       secrets: { DEPLOY_HOST: ..., DEPLOY_SSH_KEY: ..., DEPLOY_KNOWN_HOSTS: ... }
+#
+# The site must be served by a Caddy site file that contains `import static <site>`.
+# The artifact root must contain index.html.
+
+name: deploy-static
+
+on:
+  workflow_call:
+    inputs:
+      site:
+        type: string
+        required: true
+      artifact:
+        description: Name of the uploaded artifact holding the built site
+        type: string
+        required: true
+    secrets:
+      DEPLOY_HOST:
+        required: true
+      DEPLOY_SSH_KEY:
+        required: true
+      DEPLOY_KNOWN_HOSTS:
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-static-${{ inputs.site }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          path: site
+
+      - name: Configure SSH (pinned host key)
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          printf 'Host vps\n  HostName %s\n  User deploy\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  BatchMode yes\n  ConnectTimeout 15\n' \
+            "${{ secrets.DEPLOY_HOST }}" > ~/.ssh/config
+
+      - name: Deploy ${{ inputs.site }}
+        run: |
+          release="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          test -f site/index.html || { echo "artifact has no index.html at its root"; exit 1; }
+          tar -czf - -C site . | ssh vps static "${{ inputs.site }}" "$release"
+          echo "Deployed **${{ inputs.site }}** release \`$release\`" >> "$GITHUB_STEP_SUMMARY"

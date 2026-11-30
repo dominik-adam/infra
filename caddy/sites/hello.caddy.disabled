@@ -1,0 +1,4 @@
+# Static smoke-test site (stays disabled: no DNS). Exists so `deploy-gate static hello` is allowed.
+hello.{$DOMAIN} {
+	import static hello
+}

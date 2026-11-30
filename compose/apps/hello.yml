@@ -1,0 +1,11 @@
+# Smoke-test app for the deploy pipeline (no public route). Image built by .github/workflows/smoke-deploy.yml.
+services:
+  hello:
+    image: ${IMAGE_HELLO:-ghcr.io/dominik-adam/infra-hello:latest}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8199:8080"
+    deploy:
+      resources:
+        limits:
+          memory: 16M

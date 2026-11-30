@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Stub docker CLI for tests/gate_test.sh. Records calls; behaviour driven by the deployed image name:
+#   image containing "badpull"   -> `compose pull` fails
+#   image containing "unhealthy" -> container reports unhealthy
+echo "docker $*" >> "$STUB_LOG"
+img=$(grep -E '^IMAGE_HELLO=' "$STATE_DIR/images.env" 2>/dev/null | tail -n1 | cut -d= -f2-)
+case "$*" in
+  *" pull "*) [[ $img == *badpull* ]] && exit 1; exit 0 ;;
+  *" ps -q "*) echo cid123 ;;
+  "inspect -f {{.State.Status}} cid123") echo running ;;
+  inspect*Health*) [[ $img == *unhealthy* ]] && echo unhealthy || echo healthy ;;
+  login*) cat >/dev/null; exit 0 ;;
+  *) exit 0 ;;
+esac

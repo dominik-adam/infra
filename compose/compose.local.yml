@@ -15,8 +15,8 @@ services:
       GATUS_UPSTREAM: gatus:8080
 
   gatus:
-    volumes: !override
-      - ../gatus/config.local.yaml:/config/config.yaml:ro
+    environment:
+      GATUS_CONFIG_PATH: /config/config.local.yaml
 
   cookbook-stub:
     image: traefik/whoami:v1.12.0
