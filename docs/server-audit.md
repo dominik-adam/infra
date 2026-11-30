@@ -49,7 +49,8 @@ and any credentials are deliberately left out of this document.
 5. **The root domain is not on this VPS.** Moving the gallery here means changing the `@` and `www`
    A records at Websupport. **Do not touch the MX or `mailin*` records**, so e-mail keeps working. Find out
    what the current root site is before the switch (the owner wants it replaced by the gallery).
-6. **Certificate expiry 2026-12-31.** Certbot renews it automatically while nginx is in place. After the
+6. **Resolved 2026-11-30 (cutover):** Caddy now issues and renews certificates; nginx and certbot.timer are disabled.
+   Previously: **Certificate expiry 2026-12-31.** Certbot renews it automatically while nginx is in place. After the
    cutover Caddy issues its own certificates, and the certbot timer must be disabled then (not before).
 7. **Security updates had silently stopped in August 2024.** The apt sources pointed at
    `mirror.hetzner.com/ubuntu/`, which no longer serves ARM64 package lists, so `apt-get update` (and

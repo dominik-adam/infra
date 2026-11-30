@@ -121,7 +121,7 @@ Qdrant ~300–600 MB, each Python API ~150–300 MB, llama.cpp + small GGUF ~0.5
 - CI: validate the Caddyfile (`caddy validate`), lint compose files, `shellcheck` scripts.
 - **Acceptance:** `docker compose config` passes; CI green; local test with `*.localhost` hostnames works.
 
-### M3 — Cutover from nginx to Caddy (with the owner present)
+### M3 — Cutover from nginx to Caddy (with the owner present) — DONE 2026-11-30
 - Runbook `docs/cutover.md`: pre-checks, steps, verification, **rollback** (re-enable nginx in < 2 min).
 - Stop nginx, start Caddy, confirm certificates are issued and cookbook works. Disable certbot timers
   only after Caddy is verified.

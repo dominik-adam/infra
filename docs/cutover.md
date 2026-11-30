@@ -1,5 +1,17 @@
 # Runbook: nginx + certbot → Caddy (M3)
 
+> **Executed 2026-11-30.** nginx stopped 21:42:30 UTC; Caddy had certificates for `cookbook.` and `status.`
+> at 21:42:41; cookbook answered 200 at 21:42:42 (**~12 s downtime**). Verified: HTTPS + HTTP/2, Let's Encrypt
+> certificates (valid to 2027-02-28), HTTP→HTTPS redirect, security headers, IPv6, 10 MB upload limit (413 above it).
+> nginx and `certbot.timer` disabled; `/etc/nginx` and `/etc/letsencrypt` kept for rollback.
+>
+> **DNS note for every new subdomain:** the zone has a wildcard (`*` → Websupport, IPv4 *and* IPv6). A new
+> subdomain needs its own **A record → VPS**; with its own record the wildcard no longer applies to that name,
+> so it gets no stray Websupport AAAA. Adding an **AAAA → `2a01:4f9:c012:bacf::1`** as well is recommended
+> (Caddy and the firewall serve IPv6). Tip: check records with structured answers
+> (`https://dns.google/resolve?name=<host>&type=AAAA`), not by eyeballing `nslookup` output, which mixes in
+> the resolver's own address.
+
 Goal: Caddy (Docker, host network) takes over ports 80/443 from nginx. The cookbook keeps running on pm2,
 untouched. Expected downtime: **under a minute** (between stopping nginx and Caddy serving with a new
 certificate). nginx's configuration and certificates are kept, so rollback is one command.
