@@ -13,7 +13,7 @@ Pick the next free port in the right range when adding a service, and add it her
 | 8101 | race-control | `racecontrol.` | reserved |
 | 8102 | pit-wall | `pitwall.` | reserved |
 | 8103 | model-gateway | `gateway.` | reserved |
-| 8104 | cv-site | `cv.` | reserved |
+| 8104 | cv-site | `cv.` | private CV, SQLite volume `infra_cv-site-data` |
 | 8199 | hello (deploy smoke test) | none | no public route |
 | 8201 | llama.cpp server | none | reserved, called only by model-gateway |
 | 6333 | Qdrant | none | reserved, shared vector store |

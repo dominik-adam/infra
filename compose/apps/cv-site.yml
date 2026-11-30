@@ -1,0 +1,24 @@
+# Private CV behind access codes (repo cv-site, private image). Route: caddy/sites/cv.caddy.
+# Admin: /opt/infra/scripts/compose.sh exec cv-site cv codes list   (see the cv-site repo's docs/admin.md)
+services:
+  cv-site:
+    image: ${IMAGE_CV_SITE:-ghcr.io/dominik-adam/cv-site:latest}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8104:8080"
+    volumes:
+      # SQLite (cv.db + a consistent snapshot.db) and the session key. In BACKUP_VOLUMES as infra_cv-site-data.
+      - cv-site-data:/data
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  cv-site-data:
