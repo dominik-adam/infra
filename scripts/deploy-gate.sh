@@ -193,6 +193,12 @@ case "$CMD" in
 esac
 log "call by key allowing '$ALLOW': ${ARGS[*]:-}"
 
+# One mutating operation at a time (e.g. infra `sync` and an app deploy arriving together).
+if [ "$CMD" != ping ]; then
+  exec 9>"$STATE/gate.lock"
+  flock -w 600 9 || die "timed out waiting for another deploy to finish"
+fi
+
 case "$CMD" in
   ping)     [ "${#ARGS[@]}" -eq 1 ] || die "usage: ping"; echo pong ;;
   app)      [ "${#ARGS[@]}" -eq 3 ] || die "usage: app <name> <image>"; deploy_app "${ARGS[1]}" "${ARGS[2]}" ;;

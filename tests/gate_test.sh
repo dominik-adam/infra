@@ -99,5 +99,15 @@ expect 2 "malformed allow-list refused"       "ping"
 SSH_ORIGINAL_COMMAND=ping bash "$GATE" >/dev/null 2>&1
 [ $? -eq 2 ] && { pass=$((pass+1)); echo "ok   key without --allow refused"; } || { fail=$((fail+1)); echo "FAIL key without --allow"; }
 
+echo "# locking"
+KEY_ALLOW='*'
+exec 8>"$STATE_DIR/gate.lock"; flock 8
+( sleep 2; flock -u 8 ) &
+start=$(date +%s); gate "app hello ghcr.io/dominik-adam/infra-hello:v5" >/dev/null; waited=$(( $(date +%s) - start ))
+[ "$waited" -ge 2 ] && { pass=$((pass+1)); echo "ok   deploy waits for a running operation (${waited}s)"; } || { fail=$((fail+1)); echo "FAIL lock not honoured"; }
+exec 8>&-
+start=$(date +%s); gate "ping" >/dev/null
+[ $(( $(date +%s) - start )) -lt 2 ] && { pass=$((pass+1)); echo "ok   ping never waits for the lock"; } || { fail=$((fail+1)); echo "FAIL ping waited"; }
+
 echo; echo "passed: $pass  failed: $fail"
 [ "$fail" -eq 0 ]
