@@ -2,7 +2,7 @@
 
 Infrastructure for every live demo in my AI portfolio. It's one 4 GB VPS, Docker Compose, and Caddy with automatic HTTPS. Images are built in CI, so the server never compiles anything.
 
-> **Status:** planned. See [AGENTS.md](AGENTS.md) for the build brief.
+> **Status:** in progress. Live: Caddy, status page, CI deploys (milestones M1–M4 of [AGENTS.md](AGENTS.md)).
 
 ## What it runs
 
@@ -20,7 +20,9 @@ Infrastructure for every live demo in my AI portfolio. It's one 4 GB VPS, Docker
 - **Fits in 4 GB RAM:** every container has a memory limit. RAM budget: `TBD`.
 - **The server never builds:** GitHub Actions builds images, pushes them to GHCR, and a reusable workflow deploys them.
   Rollback means switching back to the previous image tag.
-- **Secure by default:** the deploy step checks a pinned SSH host key, a dedicated deploy user runs it, the firewall allows only 22/80/443, and unattended upgrades are on.
+- **CI can deploy, but can't log in.** Each repo has its own SSH key, locked to a [deploy gate](scripts/deploy-gate.sh) that accepts five validated commands and only that repo's app. There's no shell, no port forwarding, and the host key is pinned ([ADR 0002](docs/decisions/0002-deploy-gate.md), 42 tests).
+- **Health-checked deploys with automatic rollback.** Static sites switch releases atomically and keep the last 5.
+- **Secure by default:** the firewall allows only 22/80/443, and unattended security upgrades work again. They had silently stopped in 2024, see the [audit](docs/server-audit.md).
 - **Status page** on Gatus, configured in YAML.
 
 ## Architecture
@@ -48,4 +50,30 @@ CI runs the same checks on every push: shellcheck, both compose files, every Cad
 
 ## Add a new app
 
-`TBD`: five steps once the reusable workflow exists.
+1. **Compose file:** add `compose/apps/<app>.yml` with `image: ${IMAGE_<APP>:-ghcr.io/dominik-adam/<app>:latest}`, a port on `127.0.0.1` from the [port registry](docs/ports.md), a memory limit and a healthcheck.
+2. **Route:** add `caddy/sites/<sub>.caddy` (`reverse_proxy 127.0.0.1:<port>`, or `import static <site>` for a static site) and an endpoint in `gatus/config.yaml`. Keep the site `.disabled` until DNS has an **A record** (and ideally AAAA) for the subdomain pointing to the VPS. Push: CI validates, and the server syncs and reloads Caddy.
+3. **Deploy key:** `bash scripts/onboard-repo.sh <repo> <app>` creates the repo's own key and secrets, allowed to deploy only `<app>`.
+4. **Pipeline in the app repo:**
+
+   ```yaml
+   jobs:
+     image:
+       uses: dominik-adam/infra/.github/workflows/build-image.yml@main
+       permissions: { contents: read, packages: write }
+       with: { name: <app> }
+     deploy:
+       needs: image
+       if: github.ref == 'refs/heads/main'
+       uses: dominik-adam/infra/.github/workflows/deploy-app.yml@main
+       permissions: { contents: read, packages: read }
+       with: { app: <app>, image: "${{ needs.image.outputs.image }}" }
+       secrets:
+         DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+         DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+         DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+   ```
+
+   For a static site, upload the built folder as an artifact and use `deploy-static.yml` with `{ site, artifact }` instead.
+5. **Push to `main`.** A failed health check rolls back automatically; `ssh deploy@... rollback <app>` goes back one version by hand.
+
+[`smoke-deploy.yml`](.github/workflows/smoke-deploy.yml) is a working example of steps 4–5. It runs on every change to the deploy pipeline.

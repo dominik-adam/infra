@@ -128,7 +128,7 @@ Qdrant ~300–600 MB, each Python API ~150–300 MB, llama.cpp + small GGUF ~0.5
 - **Acceptance:** every existing subdomain works over HTTPS via Caddy; rollback steps tested on paper
   and documented; the owner confirms.
 
-### M4 — Reusable deploy workflow
+### M4 — Reusable deploy workflow — DONE 2026-11-30 (see ADR 0002)
 - `.github/workflows/deploy-app.yml` as a **reusable workflow** (`workflow_call`): inputs = app name,
   image tag; it SSHes into the VPS and runs `docker compose pull <app> && docker compose up -d <app>`.
 - SSH with a dedicated deploy user and key, **pinned host key from a secret (`known_hosts`)** — never
