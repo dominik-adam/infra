@@ -16,7 +16,7 @@ free of secrets.
   deployed by rsync + `npm run build` on the server. **It must keep working throughout.**
 - Root `dominikadam.sk` will be replaced by the gallery (repo `dominikadam.sk`).
 - **Audited 2026-11-30 (M1 done): see `docs/server-audit.md`.** Ubuntu 24.04 on **ARM64**, 2 vCPU, 3.8 GB RAM,
-  no swap, no Docker, no host firewall (cookbook port 3000 is publicly reachable), SSH password auth on,
+  no swap, no Docker, host firewall added 2026-11-30 (ufw: 22/80/443 only), SSH password auth on,
   PostgreSQL 16 on localhost. The root domain currently points to a different host (Websupport); MX records
   live at Websupport and must not be touched.
 

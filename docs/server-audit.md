@@ -36,6 +36,10 @@ and any credentials are deliberately left out of this document.
    *Fix (M5, or earlier):* enable a firewall allowing only 22/80/443, and bind the app to `127.0.0.1`.
    Note: once Docker is installed it writes its own iptables rules that **bypass ufw for published
    ports**, so containers must publish only on `127.0.0.1` (Caddy is the only service on 80/443).
+   **Resolved 2026-11-30:** ufw enabled with [`scripts/firewall.sh`](../scripts/firewall.sh) (inbound
+   22/80/443 only, IPv4 + IPv6), applied behind a 5-minute auto-disable timer that was cancelled after a
+   fresh SSH login succeeded. Verified: port 3000 no longer answers from outside; cookbook works over
+   HTTPS and HTTP redirects to HTTPS. Rollback: `ufw disable`.
 2. **SSH password authentication is on**, with no brute-force protection. *Fix (M5):* `PasswordAuthentication no`,
    add a non-root `deploy` user for CI, optionally fail2ban. Do it from a second open session to avoid locking ourselves out.
 3. **No swap** on a 4 GB machine. *Fix (M5):* 2–4 GB swap file, `vm.swappiness=10`.
