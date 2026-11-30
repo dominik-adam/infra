@@ -8,6 +8,9 @@
 # Usage from a laptop:   ssh user@host 'bash -s' < scripts/audit.sh > audit.txt
 # Pass --raw to disable the IP / e-mail masking.
 
+# SC2016: many checks are passed to `sh -c` in single quotes on purpose, so they expand in that shell.
+# shellcheck disable=SC2016
+
 set -u
 export LC_ALL=C
 
@@ -47,7 +50,13 @@ mask() {
 
 {
 printf '# Server audit\n\nGenerated: %s (UTC)\nRedacted: %s\n' "$(date -u '+%Y-%m-%d %H:%M')" "$([ $REDACT -eq 1 ] && echo yes || echo no)"
-printf 'Root access for checks: %s\n' "$( [ "$(id -u)" -eq 0 ] && echo root || (have sudo && sudo -n true 2>/dev/null && echo 'sudo -n' || echo 'none (some checks limited)'))"
+root_mode() {
+  if [ "$(id -u)" -eq 0 ]; then echo root
+  elif have sudo && sudo -n true 2>/dev/null; then echo 'sudo -n'
+  else echo 'none (some checks limited)'
+  fi
+}
+printf 'Root access for checks: %s\n' "$(root_mode)"
 
 section "System"
 run "OS" sh -c 'cat /etc/os-release 2>/dev/null | grep -E "^(PRETTY_NAME|VERSION_ID)="; uname -srm'

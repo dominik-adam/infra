@@ -1,0 +1,16 @@
+# Global options
+{
+	email {$ACME_EMAIL}
+	admin localhost:2019
+	servers {
+		# HTTP/3 (QUIC over UDP 443) is off: the firewall only opens TCP 443.
+		# To enable it, `ufw allow 443/udp` and add h3 here.
+		protocols h1 h2
+	}
+}
+
+import snippets/*.caddy
+
+# One file per site. Only *.caddy files are loaded; a site whose DNS record does not exist yet
+# stays as *.caddy.disabled so Caddy does not keep failing certificate requests for it.
+import sites/*.caddy

@@ -1,0 +1,5 @@
+# race-control RAG API + UI. Upstream port from docs/ports.md.
+racecontrol.{$DOMAIN} {
+	import site
+	reverse_proxy 127.0.0.1:8101
+}

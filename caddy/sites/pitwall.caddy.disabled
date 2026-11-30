@@ -1,0 +1,5 @@
+# pit-wall race replay UI + API.
+pitwall.{$DOMAIN} {
+	import site
+	reverse_proxy 127.0.0.1:8102
+}

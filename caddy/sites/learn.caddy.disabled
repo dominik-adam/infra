@@ -1,0 +1,4 @@
+# LLM Pilot's Operating Handbook (repo llm-poh).
+learn.{$DOMAIN} {
+	import static llm-poh
+}

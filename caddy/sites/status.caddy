@@ -1,0 +1,5 @@
+# Gatus status page. Needs DNS: status.dominikadam.sk -> VPS.
+status.{$DOMAIN} {
+	import site
+	reverse_proxy {$GATUS_UPSTREAM}
+}

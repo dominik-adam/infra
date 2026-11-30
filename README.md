@@ -27,6 +27,25 @@ Infrastructure for every live demo in my AI portfolio. It's one 4 GB VPS, Docker
 
 `TBD`: diagram from AGENTS.md once built.
 
+- **Caddy** uses host networking and is the only public service. Every app listens on `127.0.0.1` ([ADR 0001](docs/decisions/0001-caddy-host-network.md), [port registry](docs/ports.md)).
+- **One file per site** in [`caddy/sites/`](caddy/sites). A site stays `*.caddy.disabled` until its DNS record exists, so Caddy doesn't keep requesting certificates that will fail.
+- **Shared snippets** in [`caddy/snippets/common.caddy`](caddy/snippets/common.caddy): security headers, compression, JSON access logs, and static sites with a real 404 status and long-cached assets.
+- **The server audit** that this setup is based on: [docs/server-audit.md](docs/server-audit.md).
+
+## Test locally
+
+Requires Docker.
+
+```bash
+cd compose
+docker compose -f docker-compose.yml -f compose.local.yml --env-file ../.env.local.example up -d
+curl -k https://cookbook.localhost   # a stub stands in for the cookbook
+curl -k https://status.localhost     # Gatus
+docker compose -f docker-compose.yml -f compose.local.yml --env-file ../.env.local.example down -v
+```
+
+CI runs the same checks on every push: shellcheck, both compose files, every Caddy site (disabled ones included), Caddyfile formatting, and a Gatus startup test.
+
 ## Add a new app
 
 `TBD`: five steps once the reusable workflow exists.

@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shellcheck scripts
+        run: shellcheck scripts/*.sh
+
+      - name: Validate compose (production + local)
+        working-directory: compose
+        run: |
+          docker compose --env-file ../.env.example config -q
+          docker compose -f docker-compose.yml -f compose.local.yml --env-file ../.env.local.example config -q
+
+      - name: Validate Caddyfile (all sites, including disabled ones)
+        run: |
+          mkdir -p /tmp/caddy-all/sites
+          cp -r caddy/snippets caddy/Caddyfile /tmp/caddy-all/
+          for f in caddy/sites/*; do cp "$f" "/tmp/caddy-all/sites/$(basename "${f%.disabled}")"; done
+          docker run --rm \
+            -e DOMAIN=dominikadam.sk -e ACME_EMAIL=ci@example.com \
+            -e COOKBOOK_UPSTREAM=127.0.0.1:3000 -e GATUS_UPSTREAM=127.0.0.1:8081 \
+            -v /tmp/caddy-all:/etc/caddy:ro \
+            caddy:2.11.9 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+      - name: Check Caddyfile formatting
+        run: |
+          docker run --rm -v "$PWD/caddy:/etc/caddy:ro" caddy:2.11.9 \
+            sh -c 'for f in /etc/caddy/Caddyfile /etc/caddy/snippets/*.caddy /etc/caddy/sites/*; do caddy fmt "$f" | diff -u "$f" - || exit 1; done'
+
+      - name: Validate Gatus config
+        run: |
+          # /data must be a writable volume (SQLite storage), exactly as in production.
+          docker run -d --name gatus -e DOMAIN=dominikadam.sk -v gatus_ci:/data \
+            -v "$PWD/gatus/config.yaml:/config/config.yaml:ro" twinproduction/gatus:v5.38.0
+          sleep 5
+          docker logs gatus 2>&1 | tail -n 20
+          test "$(docker inspect -f '{{.State.Running}}' gatus)" = "true"

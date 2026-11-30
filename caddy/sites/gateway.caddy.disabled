@@ -1,0 +1,13 @@
+# model-gateway (OpenAI-compatible API). Long timeouts for streaming generations.
+gateway.{$DOMAIN} {
+	import site
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy 127.0.0.1:8103 {
+		flush_interval -1
+		transport http {
+			read_timeout 300s
+		}
+	}
+}

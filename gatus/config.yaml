@@ -1,0 +1,37 @@
+# Gatus status page (status.dominikadam.sk). ${DOMAIN} comes from the container environment.
+# Add one endpoint per deployed service. `group` drives the sections on the page;
+# the endpoint `name` (lower-case key) is what the gallery uses for its live badges.
+
+storage:
+  type: sqlite
+  path: /data/gatus.db
+
+ui:
+  title: dominikadam.sk status
+  header: Status
+  link: https://${DOMAIN}
+
+web:
+  port: 8080
+
+endpoints:
+  - name: cookbook
+    group: apps
+    url: https://cookbook.${DOMAIN}/
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+      - "[RESPONSE_TIME] < 3000"
+      - "[CERTIFICATE_EXPIRATION] > 168h"
+
+  # Uncomment as services go live:
+  # - name: gallery
+  #   group: portfolio
+  #   url: https://${DOMAIN}/
+  #   interval: 5m
+  #   conditions: ["[STATUS] == 200", "[CERTIFICATE_EXPIRATION] > 168h"]
+  # - name: race-control
+  #   group: portfolio
+  #   url: https://racecontrol.${DOMAIN}/health
+  #   interval: 5m
+  #   conditions: ["[STATUS] == 200", "[RESPONSE_TIME] < 2000"]

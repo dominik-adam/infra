@@ -1,0 +1,5 @@
+# Existing Next.js cookbook, running on the host under pm2 (not Docker).
+cookbook.{$DOMAIN} {
+	import site
+	reverse_proxy {$COOKBOOK_UPSTREAM}
+}

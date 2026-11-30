@@ -1,0 +1,26 @@
+# Local test override: run with
+#   docker compose -f docker-compose.yml -f compose.local.yml --env-file ../.env.local.example up
+# Sites become https://cookbook.localhost, https://status.localhost (Caddy's local CA).
+# Docker Desktop has no real host network, so Caddy publishes 80/443 here instead and a
+# whoami container stands in for the cookbook.
+
+services:
+  caddy:
+    network_mode: !reset null
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      COOKBOOK_UPSTREAM: cookbook-stub:80
+      GATUS_UPSTREAM: gatus:8080
+
+  gatus:
+    volumes: !override
+      - ../gatus/config.local.yaml:/config/config.yaml:ro
+
+  cookbook-stub:
+    image: traefik/whoami:v1.12.0
+    deploy:
+      resources:
+        limits:
+          memory: 32M

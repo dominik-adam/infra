@@ -1,0 +1,6 @@
+# Interrogation game (repo interrogation). WebGPU model shards are large: long cache.
+game.{$DOMAIN} {
+	import static interrogation
+	@model path /models/*
+	header @model Cache-Control "public, max-age=31536000, immutable"
+}

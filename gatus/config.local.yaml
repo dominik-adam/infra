@@ -1,0 +1,25 @@
+# Local test config: checks the stub and Caddy inside the compose network.
+storage:
+  type: memory
+
+ui:
+  title: local status
+
+web:
+  port: 8080
+
+endpoints:
+  - name: cookbook-stub
+    group: local
+    url: http://cookbook-stub/
+    interval: 15s
+    conditions:
+      - "[STATUS] == 200"
+  - name: caddy-redirect
+    group: local
+    url: http://caddy/
+    interval: 15s
+    client:
+      ignore-redirect: true
+    conditions:
+      - "[STATUS] < 500"

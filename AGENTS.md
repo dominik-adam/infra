@@ -116,7 +116,7 @@ Qdrant ~300–600 MB, each Python API ~150–300 MB, llama.cpp + small GGUF ~0.5
 - `compose/` with a base `docker-compose.yml` (Caddy + Gatus) and an `apps/` include pattern so each
   project adds its own service file.
 - `caddy/Caddyfile` with the routes above; static sites served from `/srv/sites/<name>`;
-  cookbook proxied to the host (`host.docker.internal` via `extra_hosts: host-gateway`).
+  cookbook proxied to `127.0.0.1:3000` (Caddy uses host networking, see ADR 0001). **M2 done 2026-11-30.**
 - Security headers, compression, access logs in JSON.
 - CI: validate the Caddyfile (`caddy validate`), lint compose files, `shellcheck` scripts.
 - **Acceptance:** `docker compose config` passes; CI green; local test with `*.localhost` hostnames works.

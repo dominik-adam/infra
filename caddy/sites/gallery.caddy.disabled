@@ -1,0 +1,8 @@
+# Portfolio gallery (repo dominikadam.sk). Enable when DNS for @ and www points to the VPS.
+{$DOMAIN} {
+	import static gallery
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}
