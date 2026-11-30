@@ -15,7 +15,10 @@ free of secrets.
 - `cookbook.dominikadam.sk` is a Next.js app running **directly on the host under pm2** (not Docker),
   deployed by rsync + `npm run build` on the server. **It must keep working throughout.**
 - Root `dominikadam.sk` will be replaced by the gallery (repo `dominikadam.sk`).
-- OS, Docker availability, open ports, existing databases, cron jobs: **unknown**. Milestone 1 finds out.
+- **Audited 2026-11-30 (M1 done): see `docs/server-audit.md`.** Ubuntu 24.04 on **ARM64**, 2 vCPU, 3.8 GB RAM,
+  no swap, no Docker, no host firewall (cookbook port 3000 is publicly reachable), SSH password auth on,
+  PostgreSQL 16 on localhost. The root domain currently points to a different host (Websupport); MX records
+  live at Websupport and must not be touched.
 
 ## Portfolio rules (shared by every repo)
 
@@ -51,7 +54,7 @@ its own; integrations with sibling repos are optional and documented.
 - Python: 3.12+, `uv`, `ruff` (lint + format), `mypy --strict` or `pyright`, `pytest`.
   TypeScript: `strict`, ESLint, Prettier, Vitest. Java: Gradle, JUnit 5, Spotless.
 - Config via environment variables; commit `.env.example`, never `.env` or secrets.
-- Docker images are built in CI and pushed to GHCR; the VPS never builds. Deployment goes through the
+- Docker images are built in CI **for `linux/arm64` (the VPS is ARM)** and pushed to GHCR; the VPS never builds. Deployment goes through the
   reusable workflow in the `infra` repo.
 - `portfolio.json` at the repo root stays up to date (feeds the gallery card; schema in the
   `dominikadam.sk` repo). Update `headline_metric` when real results exist.
