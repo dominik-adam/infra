@@ -1,4 +1,4 @@
-# Private CV behind access codes (repo cv-site).
+# Private CV behind access codes (repo cv-site). noindex is also set by the app.
 cv.{$DOMAIN} {
 	import site
 	header X-Robots-Tag "noindex, nofollow"
