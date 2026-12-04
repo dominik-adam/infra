@@ -52,6 +52,16 @@ endpoints:
       - "[RESPONSE_TIME] < 2000"
       - "[CERTIFICATE_EXPIRATION] > 168h"
 
+  - name: mock-market
+    group: portfolio
+    url: https://trade.${DOMAIN}/health
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].prices > 0"
+      - "[RESPONSE_TIME] < 2000"
+      - "[CERTIFICATE_EXPIRATION] > 168h"
+
   # Uncomment as services go live (name = the project's portfolio.json status_key):
   # - name: race-control
   #   group: portfolio

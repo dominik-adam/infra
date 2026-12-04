@@ -13,6 +13,7 @@ Infrastructure for every live demo in my AI portfolio. It's one 4 GB VPS, Docker
 | [game.dominikadam.sk](https://game.dominikadam.sk) | *Interrogation*, a noir AI detective game |
 | [racecontrol.dominikadam.sk](https://racecontrol.dominikadam.sk) | RAG that drafts F1 stewards' decisions |
 | [pitwall.dominikadam.sk](https://pitwall.dominikadam.sk) | F1 race-strategy agent |
+| [trade.dominikadam.sk](https://trade.dominikadam.sk) | *mock-market*, paper trading at live prices |
 | [status.dominikadam.sk](https://status.dominikadam.sk) | Status page |
 
 ## Highlights (to be filled with measured numbers)
