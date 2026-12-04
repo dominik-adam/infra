@@ -1,0 +1,26 @@
+# Paper trading with live prices (repo mock-market, public image). Route: caddy/sites/trade.caddy.
+# Stock prices need FINNHUB_API_KEY in compose/.env (free key); without it the app runs crypto-only.
+services:
+  mock-market:
+    image: ${IMAGE_MOCK_MARKET:-ghcr.io/dominik-adam/mock-market:latest}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8105:8080"
+    environment:
+      FINNHUB_API_KEY: ${FINNHUB_API_KEY:-}
+    volumes:
+      # SQLite (market.db + a consistent snapshot.db every 10 min). In BACKUP_VOLUMES as infra_mock-market-data.
+      - mock-market-data:/data
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  mock-market-data:

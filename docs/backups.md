@@ -7,7 +7,7 @@ Nightly at ~03:15 UTC (systemd timer `vps-backup.timer`, [`scripts/backup.sh`](.
 | Cookbook database | `pg_dump -Fc`, **restored into a scratch database every night**, with exact row counts compared table by table; the backup fails on any mismatch |
 | Cookbook images | `public/ingredients`, `public/images`, `public/icons` |
 | Infra config and state | `compose/.env`, `state/` (deployed image tags, deploy log) |
-| Docker volumes | `BACKUP_VOLUMES` (now: Caddy's certificates and cv-site's SQLite, `infra_cv-site-data`; restore its `snapshot.db` as `cv.db`). Add each new stateful app volume |
+| Docker volumes | `BACKUP_VOLUMES` (now: Caddy's certificates, cv-site's SQLite `infra_cv-site-data` and mock-market's `infra_mock-market-data`; restore each `snapshot.db` as the live db: `cv.db` or `market.db`). Add each new stateful app volume |
 
 Kept on the server in `/var/backups/vps/`: 7 daily plus 4 weekly (Sunday) copies. `latest` points to the newest.
 

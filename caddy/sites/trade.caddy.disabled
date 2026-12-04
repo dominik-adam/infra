@@ -1,0 +1,8 @@
+# Paper trading with live prices (repo mock-market). /api/stream is Server-Sent Events:
+# flush every event immediately instead of buffering.
+trade.{$DOMAIN} {
+	import site
+	reverse_proxy 127.0.0.1:8105 {
+		flush_interval -1
+	}
+}

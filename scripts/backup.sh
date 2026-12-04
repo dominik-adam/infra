@@ -18,7 +18,7 @@ umask 077
 ROOT=${BACKUP_ROOT:-/var/backups/vps}
 INFRA=${INFRA_DIR:-/opt/infra}
 COOKBOOK_DIR=${COOKBOOK_DIR:-/var/www/cookbook/next-app}
-VOLUMES=${BACKUP_VOLUMES:-infra_caddy_data infra_cv-site-data}
+VOLUMES=${BACKUP_VOLUMES:-infra_caddy_data infra_cv-site-data infra_mock-market-data}
 KEEP_DAILY=7 KEEP_WEEKLY=4
 DAY=$(date -u +%F)
 OUT=$ROOT/daily/$DAY
